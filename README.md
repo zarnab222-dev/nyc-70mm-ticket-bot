@@ -1,7 +1,6 @@
 # Williamsburg Cinemas ticket alarm
 
-A private, account-free invitation for one person to receive one email with a
-Fandango booking link for the 1977 *Star Wars* anniversary release. The watch is
+A small RSS feed and an optional private, account-free email subscription for one person. Both point to a Fandango booking link for the 1977 *Star Wars* anniversary release. The watch is
 specific to Williamsburg Cinemas, 217 Grand St., Brooklyn, and to confirmed IMAX
 70mm film. It does not reserve seats, add to cart, or purchase anything. Not an
 instant feed: alert latency includes both the provider's update interval and
@@ -32,7 +31,13 @@ invite tokens belong in Git, Vercel build logs, or test fixtures.
 
 ## Flow
 
-Open invite → enter email → follow confirmation link → press Confirm.
+The page shows the latest real status and a seller link when ticketing is verified.
+Subscribe directly to `/feed.xml` in any RSS reader. The feed stays empty until
+a matching bookable showing, and uses a stable ID so another poll or a changed
+showtime does not look like a new alert. A stale upstream feed yields HTTP 503
+rather than an empty "no tickets" report. RSS is independent of email setup.
+
+For the optional email, open the invite → Get one email → enter email → confirm.
 An explicit button and POST prevent mail link scanners from subscribing a user.
 The same confirmation email provides a cancellation link. Only one address can
 be confirmed; signup is capped at three confirmation attempts per invite, with a
@@ -87,8 +92,8 @@ to the real Flask handlers while ticket and email providers are simulated.
 3. Configure scoped secrets in the target environment only. Required:
    `DATABASE_URL`, `FANDANGO_KEY`, `FANDANGO_FILM_ID`,
    `FANDANGO_IMAX_70MM_FORMAT_ID`, `FANDANGO_PURCHASE_REL`,
-   `RESEND_API_KEY`, `RESEND_FROM`, `ALARM_ORIGIN`,
-   `ALARM_INVITE_SHA256`, and `ALARM_JOB_TOKEN`. Generate the invite and worker
+   `ALARM_ORIGIN`, and `ALARM_JOB_TOKEN`. The optional email flow also needs
+   `RESEND_API_KEY`, `RESEND_FROM`, and `ALARM_INVITE_SHA256`. Generate the invite and worker
    tokens independently with Python `secrets.token_urlsafe(32)`. Store only the
    SHA-256 digest of the invite on the server; share `/#invite=<token>` privately.
    Do not reuse an old invite or migrate anyone without a new opt-in.

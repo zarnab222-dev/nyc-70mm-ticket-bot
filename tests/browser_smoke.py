@@ -34,11 +34,14 @@ def main():
                 page = browser.new_page(viewport={"width":width, "height":844})
                 page.route(ORIGIN + "/**", bridge)
                 page.goto(ORIGIN + "/#invite=" + INVITE)
-                expect(page.get_by_label("Your email")).to_be_visible()
+                expect(page.get_by_role("link", name="RSS feed")).to_have_attribute("href", "/feed.xml")
+                expect(page.get_by_label("Email address")).to_be_hidden()
+                page.get_by_text("Get one email", exact=True).click()
+                expect(page.get_by_label("Email address")).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth") <= width
                 if width == 390:
-                    page.get_by_label("Your email").fill("test@example.test")
-                    page.get_by_role("button", name="Email me").click()
+                    page.get_by_label("Email address").fill("test@example.test")
+                    page.get_by_role("button", name="Subscribe").click()
                     expect(page.get_by_text("Check your inbox", exact=False)).to_be_visible()
                     copy = next(iter(mail.inbox.values()))[2]
                     confirm = next(line for line in copy.splitlines() if "#confirm" in line)
@@ -52,7 +55,7 @@ def main():
             page = browser.new_page(viewport={"width":390,"height":844})
             page.route(ORIGIN + "/**", bridge)
             page.goto(ORIGIN)
-            expect(page.get_by_role("link", name="Open seller’s booking page")).to_have_attribute("href", BOOKING)
+            expect(page.get_by_role("link", name="Buy tickets on Fandango")).to_have_attribute("href", BOOKING)
             browser.close()
         print("Mobile and desktop browser checks passed")
     finally:

@@ -3,44 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141515">
   <meta name="robots" content="noindex, nofollow">
-  <title>A New Hope · Williamsburg ticket alert</title>
+  <title>A New Hope at Williamsburg Cinemas</title>
+  <link rel="alternate" type="application/rss+xml" title="A New Hope at Williamsburg Cinemas" href="/feed.xml">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
 <main>
-  <header class="masthead">
-    <span>Brooklyn, NY</span>
-    <span>One-time ticket alert</span>
+  <header>
+    <p class="eyebrow">Ticket watch</p>
+    <h1>A New Hope at Williamsburg Cinemas</h1>
+    <p class="scope">Brooklyn, NY · IMAX 70mm film</p>
   </header>
-  <section class="poster" aria-labelledby="title">
-    <div class="orbit" aria-hidden="true"></div>
-    <p class="kicker">Star Wars · 50th anniversary</p>
-    <h1 id="title">A New Hope</h1>
-    <p class="venue">Williamsburg Cinemas <span>217 Grand Street</span></p>
-    <p class="date">National release · February 19, 2027</p>
+  <section aria-labelledby="status" class="entry">
+    <p class="eyebrow">Latest update</p>
+    <h2 id="status" role="status">Checking status…</h2>
+    <p id="detail"></p>
+    <p id="checked" class="muted" hidden></p>
+    <p id="booking" hidden><a id="buy" href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page">Buy tickets on Fandango</a></p>
   </section>
-  <section class="ticket" aria-labelledby="status">
-    <div class="label"><span aria-hidden="true"></span> Screening status</div>
-    <h2 id="status" role="status">Checking the alarm…</h2>
-    <p id="detail">Looking for an IMAX 70mm screening at this theater.</p>
-    <a id="buy" class="button" href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page" hidden>Open seller’s booking page</a>
-    <form id="signup" hidden>
-      <label for="email">Your email</label>
+  <details id="signup-panel" hidden>
+    <summary>Get one email</summary>
+    <form id="signup">
+      <label for="email">Email address</label>
       <div class="input-row">
         <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
-        <button type="submit">Email me</button>
+        <button type="submit">Subscribe</button>
       </div>
-      <p class="hint">Confirm your address, then get one email if tickets go on sale. No account or purchase needed.</p>
+      <p class="muted">Confirm your address once. We’ll email the booking link if tickets go on sale.</p>
     </form>
-    <form id="action" hidden><button id="action-button" type="submit">Confirm email</button></form>
-    <p id="notice" role="status" tabindex="-1" hidden></p>
-    <p id="checked" class="hint" hidden></p>
-    <noscript><p>JavaScript is off. You can still visit the ticket seller below.</p></noscript>
-  </section>
-  <footer><a href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page">See theater listings on Fandango</a><p>Independent alarm. No seats are held. Email timing depends on the seller’s feed and the delivery service.</p></footer>
+  </details>
+  <form id="action" hidden><button id="action-button" type="submit">Confirm email</button></form>
+  <p id="notice" role="status" tabindex="-1" hidden></p>
+  <noscript><p>Enable JavaScript to see the latest update, or use the RSS feed.</p></noscript>
+  <footer>
+    <a href="/feed.xml" type="application/rss+xml">RSS feed</a>
+    <a href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page">Theater listings</a>
+  </footer>
 </main>
 </body>
 </html>

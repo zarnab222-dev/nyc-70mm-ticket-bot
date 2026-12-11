@@ -7,8 +7,10 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
+from xml.etree.ElementTree import Element, SubElement, tostring
+from zoneinfo import ZoneInfo
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 from psycopg import Error as DatabaseError
 
 from alarm.providers import Fandango, ProviderError, Resend, SUBJECT, booking_url
@@ -57,8 +59,8 @@ def create_app(*, config=None, store=None, feed=None, mail=None, clock=now_utc):
         feed = Fandango(*(cfg[k] for k in fields))
     if mail is None and cfg.get("RESEND_API_KEY") and cfg.get("RESEND_FROM"):
         mail = Resend(cfg["RESEND_API_KEY"], cfg["RESEND_FROM"])
-    ready = bool(enabled and all(x is not None for x in (store, feed, mail)) and origin
-                 and re.fullmatch(r"[a-f0-9]{64}", invite_hash) and TOKEN_RE.fullmatch(job_key))
+    feed_ready = bool(enabled and store is not None and feed is not None and origin and TOKEN_RE.fullmatch(job_key))
+    email_ready = bool(feed_ready and mail is not None and re.fullmatch(r"[a-f0-9]{64}", invite_hash))
 
     @app.after_request
     def headers(response):
@@ -85,28 +87,56 @@ def create_app(*, config=None, store=None, feed=None, mail=None, clock=now_utc):
     def static_asset(asset):
         return send_from_directory(PUBLIC, asset)
 
-    @app.get("/api/status")
-    def status():
+    def snapshot():
         now = clock()
         if now >= CLOSES:
-            return jsonify(state="closed", format=format_label)
-        if not ready:
-            return jsonify(state="not_configured", format=format_label)
+            return {"state": "closed"}
+        if not feed_ready:
+            return {"state": "not_configured"}
         row = store.read()
         if not row or not row["checked_at"]:
-            return jsonify(state="pending_first_check", format=format_label)
-        raw_checked = row["checked_at"].isoformat()
+            return {"state": "pending_first_check"}
+        checked = {"checked": row["checked_at"].isoformat()}
         if not row["healthy"] or now - row["checked_at"] > MAX_AGE:
-            return jsonify(state="unavailable", checked=raw_checked, format=format_label)
+            return {"state": "unavailable", **checked}
         url = booking_url(row["buy_url"])
         if url and row["starts_at"] and row["starts_at"] > now:
-            return jsonify(state="on_sale", checked=raw_checked, format=format_label,
-                           buy_url=url, starts_at=row["starts_at"].isoformat())
-        return jsonify(state="waiting", checked=raw_checked, format=format_label)
+            return {"state": "on_sale", "buy_url": url,
+                    "starts_at": row["starts_at"].isoformat(), **checked}
+        return {"state": "waiting", **checked}
+
+    @app.get("/api/status")
+    def status():
+        return jsonify(format=format_label, rss_available=feed_ready,
+                       email_available=email_ready, **snapshot())
+
+    @app.get("/feed.xml")
+    def rss():
+        current = snapshot()
+        rss_root = Element("rss", {"version": "2.0"})
+        channel = SubElement(rss_root, "channel")
+        SubElement(channel, "title").text = "A New Hope at Williamsburg Cinemas"
+        SubElement(channel, "link").text = (origin or request.host_url.rstrip("/")) + "/"
+        SubElement(channel, "description").text = {
+            "not_configured": "This preview is not connected to the ticket feed.",
+            "pending_first_check": "Waiting for the first successful seller check.",
+            "unavailable": "The ticket source is temporarily unavailable.",
+            "closed": "The ticket watch has ended.",
+        }.get(current["state"], "One update when an IMAX 70mm showing becomes bookable.")
+        if current["state"] == "on_sale":
+            item = SubElement(channel, "item")
+            SubElement(item, "title").text = "Tickets listed: A New Hope at Williamsburg Cinemas"
+            SubElement(item, "link").text = current["buy_url"]
+            SubElement(item, "guid", {"isPermaLink": "false"}).text = "urn:ticket-alarm:williamsburg:a-new-hope:2027"
+            starts = datetime.fromisoformat(current["starts_at"]).astimezone(ZoneInfo("America/New_York"))
+            SubElement(item, "description").text = starts.strftime("%b %d, %Y at %I:%M %p %Z") + " · IMAX 70mm film. Check current availability with the seller."
+        return Response(tostring(rss_root, encoding="utf-8", xml_declaration=True),
+                        status=503 if current["state"] == "unavailable" else 200,
+                        mimetype="application/rss+xml")
 
     @app.post("/api/alarm/<any(subscribe,confirm,cancel):action>")
     def signup(action):
-        if not ready or (action != "cancel" and clock() >= CLOSES):
+        if not email_ready or (action != "cancel" and clock() >= CLOSES):
             return jsonify(error="Email signup is unavailable."), 503
         if request.headers.get("Origin") != origin or not request.is_json:
             return jsonify(error="Open the alarm page to continue."), 403
@@ -166,7 +196,7 @@ def create_app(*, config=None, store=None, feed=None, mail=None, clock=now_utc):
         auth = request.headers.get("Authorization", "")
         if not auth.startswith("Bearer ") or not match(auth[7:], job_key):
             return jsonify(error="Not available."), 404
-        if not ready:
+        if not feed_ready:
             return jsonify(state="not_configured"), 503
         now = clock()
         if now >= CLOSES:
@@ -190,7 +220,7 @@ def create_app(*, config=None, store=None, feed=None, mail=None, clock=now_utc):
             """, (now, healthy, starts, url))
             if not healthy:
                 return jsonify(state="feed_unavailable"), 503
-            if not (url and row["email"] and row["confirmed_at"] and not row["cancelled"] and not row["mail_receipt"]):
+            if not (email_ready and url and row["email"] and row["confirmed_at"] and not row["cancelled"] and not row["mail_receipt"]):
                 return jsonify(state="on_sale" if url else "waiting")
             if not row["mail_attempt_at"]:
                 db.execute("UPDATE ticket_alarm SET mail_attempt_at=%s, mail_attempt_url=%s WHERE slot",

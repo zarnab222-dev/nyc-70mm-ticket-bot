@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import tempfile
 import os
+from xml.etree.ElementTree import fromstring
 import unittest
 from unittest.mock import patch
 
@@ -118,6 +119,30 @@ class TestAlarm(unittest.TestCase):
         self.assertEqual(self.check().get_json()["state"], "waiting")
         self.assertEqual(self.post("subscribe").status_code, 202)
         return re.search(r"#confirm=([A-Za-z0-9_-]{43})", next(iter(self.mail.inbox.values()))[2]).group(1)
+
+    def test_rss_without_email_configuration(self):
+        reader = create_app(config={"ALARM_ENABLED":"true", "ALARM_ORIGIN":ORIGIN, "ALARM_JOB_TOKEN":JOB},
+                            store=self.store, feed=self.feed, clock=lambda: self.now).test_client()
+        def poll():
+            return reader.post("/api/alarm/check", headers={"Authorization":"Bearer "+JOB})
+        self.assertEqual(poll().get_json()["state"], "waiting")
+        self.assertFalse(reader.get("/api/status").get_json()["email_available"])
+        initial = reader.get("/feed.xml")
+        self.assertEqual(initial.mimetype, "application/rss+xml")
+        self.assertFalse(fromstring(initial.data).findall("./channel/item"))
+        self.feed.response = fixture()
+        self.assertEqual(poll().get_json()["state"], "on_sale")
+        item = fromstring(reader.get("/feed.xml").data).find("./channel/item")
+        self.assertEqual(item.findtext("link"), BOOKING)
+        self.assertEqual(len(self.mail.inbox), 0)
+        self.feed.response = fixture(url=BOOKING+"-next")
+        poll()
+        item2 = fromstring(reader.get("/feed.xml").data).find("./channel/item")
+        self.assertEqual(item2.findtext("guid"), item.findtext("guid"))
+        self.now += timedelta(minutes=66)
+        stale = reader.get("/feed.xml")
+        self.assertEqual(stale.status_code, 503)
+        self.assertFalse(fromstring(stale.data).findall("./channel/item"))
 
     def test_disabled_and_unauthorized(self):
         self.assertEqual(create_app(config={}).test_client().get("/api/status").get_json()["state"], "not_configured")

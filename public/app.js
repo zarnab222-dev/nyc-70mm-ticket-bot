@@ -1,15 +1,15 @@
 "use strict";
 const node = id => document.getElementById(id);
-let action, token, validToken, latestStatus;
+let action, token, validToken, latestStatus, emailAvailable;
 const time = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York"
 });
 const labels = {
-  not_configured: ["Email alerts aren’t open", "This build isn’t connected to a verified ticket feed and email service."],
-  pending_first_check: ["Waiting for the first check", "Email signup opens after the watch completes a successful check."],
+  not_configured: ["Watch not active", "This preview isn’t connected to a verified ticket source."],
+  pending_first_check: ["Waiting for the first check", "No seller result yet."],
   unavailable: ["Showtime feed unavailable", "This does not mean tickets are sold out. Check the seller directly."],
   closed: ["This watch has ended", "The alarm is closed. Check the seller for current listings."],
-  waiting: ["No matching tickets verified", "Watching for IMAX 70mm film at Williamsburg Cinemas. That format isn’t confirmed at this theater."],
+  waiting: ["No matching tickets verified", "IMAX 70mm isn’t confirmed at this theater."],
   on_sale: ["A matching showtime is listed", "Check availability with the seller. Nothing is reserved."]
 };
 function setStatus(state, data = {}) {
@@ -19,7 +19,7 @@ function setStatus(state, data = {}) {
     const url = new URL(data.buy_url);
     if (url.origin === "https://tickets.fandango.com") {
       node("buy").href = url.href;
-      node("buy").hidden = false;
+      node("booking").hidden = false;
     }
   }
   if (data.checked) {
@@ -27,7 +27,8 @@ function setStatus(state, data = {}) {
     node("checked").hidden = false;
   }
   latestStatus = state;
-  node("signup").hidden = !(state === "waiting" && validToken && !action);
+  emailAvailable = data.email_available === true;
+  node("signup-panel").hidden = !(state === "waiting" && emailAvailable && validToken && !action);
 }
 function announce(message) {
   node("notice").textContent = message;
@@ -46,7 +47,8 @@ async function submit(event, verb, email) {
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.error || "The alarm is temporarily unavailable.");
-    form.reset(); form.hidden = true;
+    form.reset();
+    (verb === "subscribe" ? node("signup-panel") : form).hidden = true;
     announce({
       check_email: "Check your inbox for a confirmation link. The alert is off until you confirm.",
       confirmed: "You’re signed up. You’ll get one email if a matching showtime becomes bookable.",
@@ -66,7 +68,7 @@ function syncLocation() {
   action = parts.has("confirm") ? "confirm" : parts.has("cancel") ? "cancel" : null;
   token = parts.get(action || "invite");
   validToken = /^[A-Za-z0-9_-]{43}$/.test(token || "");
-  node("signup").hidden = !(latestStatus === "waiting" && validToken && !action);
+  node("signup-panel").hidden = !(latestStatus === "waiting" && emailAvailable && validToken && !action);
   node("action").hidden = !(action && validToken);
   node("action-button").textContent = action === "cancel" ? "Cancel this alert" : "Confirm email";
   node("notice").hidden = true;
