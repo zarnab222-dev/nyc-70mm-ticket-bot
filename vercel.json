@@ -1,1 +1,12 @@
-{"framework":null,"outputDirectory":"public"}
+{
+  "framework": "flask",
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      {"key": "Referrer-Policy", "value": "no-referrer"},
+      {"key": "X-Robots-Tag", "value": "noindex, nofollow"},
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}
+    ]
+  }]
+}

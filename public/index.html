@@ -1,16 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#12110e"><title>A New Hope / Williamsburg Cinemas ticket alarm</title>
-<style>
-:root{color-scheme:dark;--ink:#f8edcf;--dim:#c9bea6;--gold:#ffd160;--edge:#4d412c;background:#12110e;color:var(--ink);font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 5%,#393022 0,transparent 48%),#12110e}main{width:min(92%,47rem);margin:auto;padding:4rem 0 2rem}.eyebrow,.meta,.tag{font:700 .875rem/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.eyebrow,.tag{color:var(--gold)}h1{font-size:clamp(3.25rem,11vw,7.5rem);line-height:.87;letter-spacing:-.08em;margin:.4em 0 .25em;font-weight:900}h2{font-size:clamp(1.45rem,5vw,2rem);line-height:1.16;margin:.3rem 0 .8rem}p{margin:.6rem 0}.muted,.meta{color:var(--dim)}.card{position:relative;margin:2rem 0 1.5rem;padding:clamp(1rem,4vw,2rem);border:1px solid var(--edge);background:#1d1a13;border-radius:12px}.buttons{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}a{color:var(--gold)}.button,button{border-radius:6px;border:1px solid #736044;padding:.62rem .88rem;font:700 1rem/1.35 system-ui,sans-serif;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;min-height:44px}.primary{background:var(--gold);color:#191307;border-color:var(--gold)}a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:4px}.ticker{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--edge);margin-top:1.65rem}.ticker span{display:block;font:800 clamp(1.4rem,6vw,2.6rem)/1.15 ui-monospace,monospace}.ticker div{padding:.85rem .5rem}.ticker div+div{border-left:1px solid var(--edge)}.ticker small{color:var(--dim);font-size:.875rem}footer{border-top:1px solid var(--edge);margin-top:1.7rem;padding-top:.85rem;color:var(--dim);font-size:.875rem}.statusline{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}.lamp{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--gold)}details{margin-top:1rem}summary{cursor:pointer;color:var(--dim)}[hidden]{display:none!important}
-</style></head><body><main><header><div class="eyebrow">Brooklyn / Williamsburg Cinemas</div><h1>A New<br>Hope</h1><p class="muted">The 1977 original. 50th anniversary rerelease.</p></header>
-<section class="card" aria-labelledby="status"><div class="statusline"><span class="lamp" aria-hidden="true"></span><span class="tag">Ticket alarm · Williamsburg</span></div>
-<h2 id="status" aria-live="polite">No verified Williamsburg screening yet</h2>
-<p id="detail">Watching Williamsburg Cinemas at 217 Grand St., Brooklyn. The national release does not confirm a screening here, and the theater has not been verified for IMAX 70mm.</p>
-<p class="meta" id="checked">Checked Dec 11, 2026</p>
-<div class="buttons"><a id="book" hidden class="button primary">Book verified screening</a><a id="email-alert" hidden class="button primary">Get one email alert</a><a class="button" href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page">Check Williamsburg listings</a><button id="refresh" type="button">Refresh status</button></div>
-<p id="email-note" class="muted" hidden>Send the prefilled email from the inbox where you want the alert. No account to create. Reply STOP before tickets go on sale to opt out.</p><p class="muted">Checks are scheduled every 30 minutes. The alert includes the seller’s booking link once a matching showtime is verified. Nothing is reserved or purchased.</p>
-</section>
-<section aria-label="Release date countdown"><div class="eyebrow">Until Feb 19, 2027 · Release, not presale</div><div class="ticker" aria-hidden="true"><div><span id="days">–</span><small>Days</small></div><div><span id="hours">–</span><small>Hours</small></div><div><span id="minutes">–</span><small>Minutes</small></div></div></section>
-<details><summary>Official sources &amp; venue</summary><ul><li><a href="https://www.starwars.com/news/star-wars-50-imax">Lucasfilm: 70mm announcement</a></li><li><a href="https://www.atomtickets.com/theaters/williamsburg-cinemas/27712">Williamsburg Cinemas on Atom</a></li></ul></details>
-<footer>Unofficial ticket watch. No affiliation with the theater or ticket sellers.</footer></main>
-<script src="./app.js" defer></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141515">
+  <meta name="robots" content="noindex, nofollow">
+  <title>A New Hope · Williamsburg ticket alert</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span>Brooklyn, NY</span>
+    <span>One-time ticket alert</span>
+  </header>
+  <section class="poster" aria-labelledby="title">
+    <div class="orbit" aria-hidden="true"></div>
+    <p class="kicker">Star Wars · 50th anniversary</p>
+    <h1 id="title">A New Hope</h1>
+    <p class="venue">Williamsburg Cinemas <span>217 Grand Street</span></p>
+    <p class="date">National release · February 19, 2027</p>
+  </section>
+  <section class="ticket" aria-labelledby="status">
+    <div class="label"><span aria-hidden="true"></span> Screening status</div>
+    <h2 id="status" role="status">Checking the alarm…</h2>
+    <p id="detail">Looking for an IMAX 70mm screening at this theater.</p>
+    <a id="buy" class="button" href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page" hidden>Open seller’s booking page</a>
+    <form id="signup" hidden>
+      <label for="email">Your email</label>
+      <div class="input-row">
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
+        <button type="submit">Email me</button>
+      </div>
+      <p class="hint">Confirm your address, then get one email if tickets go on sale. No account or purchase needed.</p>
+    </form>
+    <form id="action" hidden><button id="action-button" type="submit">Confirm email</button></form>
+    <p id="notice" role="status" tabindex="-1" hidden></p>
+    <p id="checked" class="hint" hidden></p>
+    <noscript><p>JavaScript is off. You can still visit the ticket seller below.</p></noscript>
+  </section>
+  <footer><a href="https://www.fandango.com/williamsburg-cinemas-aawwr/theater-page">See theater listings on Fandango</a><p>Independent alarm. No seats are held. Email timing depends on the seller’s feed and the delivery service.</p></footer>
+</main>
+</body>
+</html>
