@@ -1,14 +1,12 @@
-# NYC 70mm Ticket Bot
+# Williamsburg Cinemas ticket alarm
 
-A tiny Python watcher for the 1977 Star Wars rerelease in NYC, limited to IMAX 70mm **film**.
+Watches for a genuine IMAX 70mm screening of the 1977 Star Wars anniversary rerelease at Williamsburg Cinemas, 217 Grand St., Brooklyn only. The venue and format have not yet been confirmed. No auto-buy, reservation, payment or contact info collection.
 
-    python api/status.py                 # one check
-    python api/status.py --watch         # poll every 5 minutes, print changes
+**Email:** [Open the alert issue](https://github.com/zarnab222-dev/nyc-70mm-ticket-bot/issues/1), click Subscribe, and enable email for watching in GitHub notification settings. A separate scheduled checker posts a ticket alert once it verifies an actual buy link. The checker targets a 30-minute cadence; listing changes and email delivery are not instantaneous. No routine issue updates. Forking this repo does not copy the checker or subscriptions.
+
+    python api/status.py
+    python api/status.py --watch
     python api/status.py --file status.json
     python -m unittest discover -s tests
 
-No Python dependencies. On Vercel, `/api/status` serves the status and `/` is a shareable page.
-
-Source of truth: [status.json](status.json). An independent daily watch checks official listings and writes verified changes to that file; this Python bot polls that public feed rather than scraping checkout pages. Forking the repo does not copy that schedule. A feed outage is not evidence of no tickets. IMAX's own email alert is linked separately.
-
-When a venue publishes the real film print and sale time, record it as `presale`. Only switch to `on_sale` with an official, verified seller URL and exact NYC venue/showtime in the detail. Digital IMAX and other 70mm formats don't count. No automatic checkout, accounts, or payment data.
+The Vercel API reads status.json as its source of truth. Use verified seller links only; a feed outage does not mean no tickets.
