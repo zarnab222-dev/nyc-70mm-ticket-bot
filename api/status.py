@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 FEED = "https://raw.githubusercontent.com/zarnab222-dev/nyc-70mm-ticket-bot/main/status.json"
-SELLERS = {"www.amctheatres.com", "www.imax.com", "www.fandango.com", "www.regmovies.com"}
+SELLERS = {"www.amctheatres.com", "www.imax.com", "www.fandango.com", "tickets.fandango.com", "www.atomtickets.com", "www.regmovies.com"}
 STATES = {"waiting", "presale", "on_sale"}
 
 
