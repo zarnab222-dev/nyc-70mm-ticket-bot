@@ -1,9 +1,6 @@
 "use strict";
 const node = id => document.getElementById(id);
-const parts = new URLSearchParams(location.hash.slice(1));
-const action = parts.has("confirm") ? "confirm" : parts.has("cancel") ? "cancel" : null;
-const token = parts.get(action || "invite");
-const validToken = /^[A-Za-z0-9_-]{43}$/.test(token || "");
+let action, token, validToken, latestStatus;
 const time = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York"
 });
@@ -29,7 +26,8 @@ function setStatus(state, data = {}) {
     node("checked").textContent = "Last checked " + time.format(new Date(data.checked)) + " ET";
     node("checked").hidden = false;
   }
-  if (state === "waiting" && validToken && !action) node("signup").hidden = false;
+  latestStatus = state;
+  node("signup").hidden = !(state === "waiting" && validToken && !action);
 }
 function announce(message) {
   node("notice").textContent = message;
@@ -62,11 +60,20 @@ async function submit(event, verb, email) {
   }
 }
 node("signup").addEventListener("submit", event => submit(event, "subscribe", node("email").value));
-if (action && validToken) {
-  node("action-button").textContent = action === "confirm" ? "Confirm email" : "Cancel this alert";
-  node("action").hidden = false;
-  node("action").addEventListener("submit", event => submit(event, action));
+
+function syncLocation() {
+  const parts = new URLSearchParams(location.hash.slice(1));
+  action = parts.has("confirm") ? "confirm" : parts.has("cancel") ? "cancel" : null;
+  token = parts.get(action || "invite");
+  validToken = /^[A-Za-z0-9_-]{43}$/.test(token || "");
+  node("signup").hidden = !(latestStatus === "waiting" && validToken && !action);
+  node("action").hidden = !(action && validToken);
+  node("action-button").textContent = action === "cancel" ? "Cancel this alert" : "Confirm email";
+  node("notice").hidden = true;
 }
+node("action").addEventListener("submit", event => submit(event, action));
+window.addEventListener("hashchange", syncLocation);
+syncLocation();
 fetch("/api/status", {cache: "no-store"})
   .then(response => response.json())
   .then(data => setStatus(data.state, data))
