@@ -11,3 +11,15 @@ if(manual)button.textContent='Status refreshed';
 }catch{if(manual)button.textContent='Could not refresh'}finally{if(manual)setTimeout(()=>{button.disabled=false;button.textContent='Refresh status'},1600)}}
 tick();setInterval(tick,30000);status();setInterval(status,300000);
 byId('refresh').addEventListener('click',()=>status(true));
+
+function setupEmailAlert(){
+  const invite=new URLSearchParams(location.hash.slice(1));
+  const inbox=invite.get('email'), code=invite.get('watch');
+  if(!inbox || !code || !/^[a-z0-9.+_-]+@gmail\.com$/i.test(inbox) || !/^[a-f0-9]{24}$/.test(code))return;
+  const subject='Williamsburg ticket alarm '+code;
+  const body='Email me when tickets go on sale. I want one email to this address when a matching Williamsburg Cinemas screening is bookable.';
+  const link=byId('email-alert');
+  link.href='mailto:'+inbox+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  link.hidden=false;byId('email-note').hidden=false;
+}
+setupEmailAlert();
